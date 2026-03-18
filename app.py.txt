@@ -1,0 +1,32 @@
+from flask import Flask, request, jsonify
+import joblib
+
+app = Flask(__name__)
+
+model = joblib.load("model.pkl")
+
+@app.route("/")
+def home():
+    return "ML Model is Running!"
+
+@app.route("/predict", methods=["POST"])
+def predict():
+    data = request.get_json()
+    value = data["input"]
+
+    prediction = model.predict([[value]])
+
+    return jsonify({
+        "input": value,
+        "output": float(prediction[0])
+    })
+
+# ✅ MOVE THIS ABOVE app.run()
+@app.route("/test/<int:value>")
+def test(value):
+    prediction = model.predict([[value]])
+    return f"Output: {prediction[0]}"
+
+# ✅ ALWAYS KEEP THIS LAST
+if __name__ == "__main__":
+    app.run(debug=False)
